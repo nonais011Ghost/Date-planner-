@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A tiny question for you 🌸</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink-bg: #fce8ec;
+    --card-bg: #fff5f7;
+    --rose: #e8436a;
+    --rose-light: #f472b6;
+    --rose-dark: #c2185b;
+    --text-dark: #2d1b20;
+    --text-mid: #7c4a58;
+    --text-soft: #b07080;
+    --border: #f0c8d4;
+    --gold: #f0a830;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--pink-bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Floating hearts background */
+  .hearts-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .heart-float {
+    position: absolute;
+    font-size: 14px;
+    animation: floatUp linear infinite;
+    opacity: 0.4;
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-10vh) rotate(30deg); opacity: 0; }
+  }
+
+  /* Card */
+  .card {
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 40px 36px;
+    max-width: 420px;
+    width: 100%;
+    position: relative;
+    z-index: 10;
+    box-shadow: 0 4px 40px rgba(200, 60, 100, 0.12), 0 1px 8px rgba(200, 60, 100, 0.08);
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 140px; height: 140px;
+    background: radial-gradient(circle, rgba(244, 114, 182, 0.15) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  /* Steps — hidden by default */
+  .step { display: none; animation: fadeIn 0.4s ease; }
+  .step.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Step label */
+  .step-label {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-soft);
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    margin-bottom: 16px;
+  }
+
+  /* Eyebrow */
+  .eyebrow {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-soft);
+    margin-bottom: 10px;
+  }
+
+  /* Headings */
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    line-height: 1.15;
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--text-dark);
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 13.5px;
+    color: var(--text-soft);
+    line-height: 1.5;
+    margin-bottom: 24px;
+  }
+
+  /* Pug image */
+  .pug-wrap {
+    width: 200px;
+    height: 220px;
+    background: var(--gold);
+    border-radius: 16px;
+    margin: 0 auto 28px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .pug-emoji {
+    font-size: 110px;
+    line-height: 1;
+    margin-top: 10px;
+    filter: grayscale(0.15);
+    display: block;
+    text-align: center;
+  }
+
+  /* Buttons row for step 1 */
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    position: relative;
+    min-height: 50px;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #e8436a, #c2185b);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(194, 24, 91, 0.35);
+  }
+
+  .btn-yes:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(194, 24, 91, 0.45); }
+  .btn-yes:active { transform: scale(0.97); }
+
+  .btn-no {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-mid);
+    border-radius: 50px;
+    padding: 12px 22px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: transform 0.1s, color 0.2s, border-color 0.2s;
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+  }
+
+  /* Grid chips */
+  .chips {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .chip {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text-dark);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.18s;
+    font-weight: 400;
+  }
+
+  .chip:hover { border-color: var(--rose-light); color: var(--rose); }
+
+  .chip.selected {
+    background: #fff0f4;
+    border-color: var(--rose);
+    color: var(--rose);
+    font-weight: 500;
+  }
+
+  /* Continue button */
+  .btn-continue {
+    display: block;
+    width: 100%;
+    max-width: 200px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, #e8436a, #c2185b);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(194, 24, 91, 0.3);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-continue:hover { transform: scale(1.03); box-shadow: 0 6px 20px rgba(194, 24, 91, 0.4); }
+  .btn-continue:active { transform: scale(0.97); }
+
+  /* Calendar */
+  .calendar {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 24px;
+    border: 1.5px solid var(--border);
+  }
+
+  .cal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .cal-month {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-dark);
+  }
+
+  .cal-nav {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-soft);
+    font-size: 18px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    font-family: monospace;
+  }
+
+  .cal-nav:hover { background: var(--pink-bg); color: var(--rose); }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+    text-align: center;
+  }
+
+  .cal-day-name {
+    font-size: 11px;
+    color: var(--text-soft);
+    font-weight: 600;
+    padding: 4px 0 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .cal-day {
+    font-size: 13px;
+    padding: 7px 4px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-dark);
+    transition: background 0.15s, color 0.15s;
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin: 0 auto;
+  }
+
+  .cal-day:hover { background: var(--pink-bg); }
+  .cal-day.other-month { color: #d0b0bc; }
+  .cal-day.selected { background: var(--rose); color: #fff; font-weight: 600; }
+  .cal-day.today { color: var(--rose); font-weight: 700; }
+
+  /* Result card */
+  .result-icon { font-size: 48px; text-align: center; margin-bottom: 12px; }
+
+  .date-plan-box {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 24px;
+  }
+
+  .plan-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .plan-row:last-child { border-bottom: none; }
+
+  .plan-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+  .plan-label {
+    font-size: 12px;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 2px;
+  }
+
+  .plan-value {
+    font-size: 15px;
+    color: var(--text-dark);
+    font-weight: 500;
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -20px;
+    font-size: 16px;
+    animation: confettiFall 2.5s ease-in forwards;
+  }
+
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Share btn */
+  .btn-share {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto 12px;
+    background: linear-gradient(135deg, #e8436a, #c2185b);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 4px 16px rgba(194, 24, 91, 0.3);
+    transition: transform 0.15s;
+    text-align: center;
+  }
+
+  .btn-share:hover { transform: scale(1.03); }
+
+  .btn-restart {
+    display: block;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--text-soft);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s, color 0.15s;
+    text-align: center;
+  }
+
+  .btn-restart:hover { border-color: var(--rose-light); color: var(--rose); }
+
+  /* Decorative scattered hearts on card */
+  .scatter-heart {
+    position: absolute;
+    font-size: 12px;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  /* Progress dots */
+  .progress {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+
+  .progress-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s, transform 0.3s;
+  }
+
+  .progress-dot.active { background: var(--rose); transform: scale(1.3); }
+  .progress-dot.done { background: var(--rose-light); }
+
+  /* No button run-away */
+  #btn-no { transition: left 0.1s, top 0.1s; }
+</style>
+</head>
+<body>
+
+<!-- Floating hearts background -->
+<div class="hearts-bg" id="heartsContainer"></div>
+
+<!-- Confetti -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<!-- CARD -->
+<div class="card" id="mainCard">
+
+  <!-- Scattered decorative hearts -->
+  <span class="scatter-heart" style="top:12px;left:18px">💗</span>
+  <span class="scatter-heart" style="top:20px;right:22px">🩷</span>
+  <span class="scatter-heart" style="bottom:16px;left:24px;font-size:10px">💕</span>
+  <span class="scatter-heart" style="bottom:12px;right:20px;font-size:10px">💖</span>
+
+  <!-- Progress dots -->
+  <div class="progress" id="progressDots">
+    <div class="progress-dot active" id="dot1"></div>
+    <div class="progress-dot" id="dot2"></div>
+    <div class="progress-dot" id="dot3"></div>
+    <div class="progress-dot" id="dot4"></div>
+  </div>
+
+  <!-- ===== STEP 1 ===== -->
+  <div class="step active" id="step1">
+    <div class="eyebrow">🌸 tiny question for you 🌸</div>
+    <h1>Will you go out<br>with me?</h1>
+    <p class="subtitle">Be honest... but also maybe don't touch<br>the no button, it's very shy 🫣</p>
+
+    <div class="pug-wrap">
+      <span class="pug-emoji">🐾🐶</span>
+      <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);font-size:40px">🐕</div>
+    </div>
+
+    <div class="btn-row" id="btnRow" style="position:relative;display:flex;justify-content:center;gap:14px;min-height:52px;">
+      <button class="btn-yes" onclick="goToStep(2)">Yes 💌</button>
+      <button class="btn-no" id="btn-no" onmouseenter="runAway(this)" onclick="runAway(this)">No 🐾</button>
+    </div>
+  </div>
+
+  <!-- ===== STEP 2 ===== -->
+  <div class="step" id="step2">
+    <div class="step-label">step 2</div>
+    <h2>Choose a time of day</h2>
+    <p class="subtitle" style="margin-bottom:20px"></p>
+
+    <div class="chips" id="timeChips">
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">☀️ Breakfast</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">☕ Coffee</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">🥗 Lunch</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">🍝 Dinner</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">🍰 Dessert</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')">🎬 Movie</div>
+      <div class="chip" onclick="selectSingle(this, 'timeChips')" style="grid-column:span 2">🧺 Picnic</div>
+    </div>
+
+    <button class="btn-continue" onclick="goToStep(3)">Continue →</button>
+  </div>
+
+  <!-- ===== STEP 3 ===== -->
+  <div class="step" id="step3">
+    <div class="step-label">step 3</div>
+    <h2>What should we do?</h2>
+    <p class="subtitle">Pick as many as you want. The cuter, the better.</p>
+
+    <div class="chips" id="activityChips" style="grid-template-columns:repeat(3,1fr);">
+      <div class="chip" onclick="toggleChip(this)">🍣 Sushi</div>
+      <div class="chip" onclick="toggleChip(this)">🍕 Pizza</div>
+      <div class="chip" onclick="toggleChip(this)">🥂 Brunch</div>
+      <div class="chip" onclick="toggleChip(this)">☕ Café</div>
+      <div class="chip" onclick="toggleChip(this)">🍦 Ice cream</div>
+      <div class="chip" onclick="toggleChip(this)">🎬 Movie</div>
+      <div class="chip" onclick="toggleChip(this)">🎳 Bowling</div>
+      <div class="chip" onclick="toggleChip(this)">🕹️ Arcade</div>
+      <div class="chip" onclick="toggleChip(this)">🎨 Art</div>
+      <div class="chip" onclick="toggleChip(this)">🏖️ Beach</div>
+      <div class="chip" onclick="toggleChip(this)">🌅 Sunset</div>
+      <div class="chip" onclick="toggleChip(this)">🛍️ Shopping</div>
+    </div>
+
+    <button class="btn-continue" onclick="goToStep(4)">Continue →</button>
+  </div>
+
+  <!-- ===== STEP 4 ===== -->
+  <div class="step" id="step4">
+    <div class="step-label">step 4</div>
+    <h2>Pick the exact date</h2>
+
+    <div class="calendar">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="prevMonth()">‹</button>
+        <span class="cal-month" id="calMonthLabel"></span>
+        <button class="cal-nav" onclick="nextMonth()">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <button class="btn-continue" onclick="showResult()">See our date plan 💌</button>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div class="step" id="stepResult">
+    <div class="result-icon">🥰</div>
+    <h2 style="margin-bottom:6px">Our date is set!</h2>
+    <p class="subtitle">I can't wait 💗</p>
+
+    <div class="date-plan-box" id="datePlanBox">
+      <!-- filled by JS -->
+    </div>
+
+    <button class="btn-share" onclick="shareDate()">Share this 💌</button>
+    <button class="btn-restart" onclick="restart()">Start over 🔄</button>
+  </div>
+
+</div>
+
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  let selectedTime = '';
+  let selectedActivities = [];
+  let selectedDate = null;
+  let calYear, calMonth;
+
+  const today = new Date();
+  calYear = today.getFullYear();
+  calMonth = today.getMonth();
+
+  // ── Floating hearts ───────────────────────────────────────────────────────
+  function spawnHearts() {
+    const container = document.getElementById('heartsContainer');
+    const hearts = ['💗','🩷','💕','💖','❤️','🌸','💝'];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('span');
+      el.className = 'heart-float';
+      el.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDuration = (8 + Math.random() * 12) + 's';
+      el.style.animationDelay = (Math.random() * 10) + 's';
+      el.style.fontSize = (10 + Math.random() * 12) + 'px';
+      container.appendChild(el);
+    }
+  }
+  spawnHearts();
+
+  // ── Progress dots ─────────────────────────────────────────────────────────
+  function updateDots(stepNum) {
+    for (let i = 1; i <= 4; i++) {
+      const dot = document.getElementById('dot' + i);
+      dot.className = 'progress-dot';
+      if (i < stepNum) dot.classList.add('done');
+      else if (i === stepNum) dot.classList.add('active');
+    }
+    // Hide dots on result
+    document.getElementById('progressDots').style.display =
+      stepNum > 4 ? 'none' : 'flex';
+  }
+
+  // ── Step navigation ───────────────────────────────────────────────────────
+  function goToStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    const target = n > 4 ? 'stepResult' : 'step' + n;
+    document.getElementById(target).classList.add('active');
+    updateDots(n);
+    if (n === 4) renderCalendar();
+  }
+
+  // ── No button runs away ───────────────────────────────────────────────────
+  let noClickCount = 0;
+  function runAway(btn) {
+    noClickCount++;
+    const row = document.getElementById('btnRow');
+    const rowRect = row.getBoundingClientRect();
+    const cardRect = document.getElementById('mainCard').getBoundingClientRect();
+
+    const maxX = cardRect.width - 100;
+    const maxY = 20;
+
+    const newLeft = Math.random() * maxX;
+    const newTop = -Math.random() * maxY;
+
+    btn.style.position = 'absolute';
+    btn.style.left = newLeft + 'px';
+    btn.style.top = newTop + 'px';
+    btn.style.transition = 'left 0.15s, top 0.15s';
+
+    // After 5 attempts, make it disappear
+    if (noClickCount >= 5) {
+      btn.style.display = 'none';
+    }
+  }
+
+  // ── Single-select chips ───────────────────────────────────────────────────
+  function selectSingle(el, groupId) {
+    document.querySelectorAll('#' + groupId + ' .chip').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedTime = el.textContent.replace(/[^\w ]/g, '').trim();
+  }
+
+  // ── Multi-select chips ────────────────────────────────────────────────────
+  function toggleChip(el) {
+    el.classList.toggle('selected');
+    const text = el.textContent.replace(/[^\w ]/g, '').trim();
+    if (el.classList.contains('selected')) {
+      if (!selectedActivities.includes(text)) selectedActivities.push(text);
+    } else {
+      selectedActivities = selectedActivities.filter(a => a !== text);
+    }
+  }
+
+  // ── Calendar ──────────────────────────────────────────────────────────────
+  const MONTHS = ['January','February','March','April','May','June',
+                  'July','August','September','October','November','December'];
+  const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+  function renderCalendar() {
+    document.getElementById('calMonthLabel').textContent = MONTHS[calMonth] + ' ' + calYear;
+    const grid = document.getElementById('calGrid');
+    grid.innerHTML = '';
+
+    DAYS.forEach(d => {
+      const cell = document.createElement('div');
+      cell.className = 'cal-day-name';
+      cell.textContent = d;
+      grid.appendChild(cell);
+    });
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+    // Prev month padding
+    for (let i = firstDay - 1; i >= 0; i--) {
+      const cell = document.createElement('div');
+      cell.className = 'cal-day other-month';
+      cell.textContent = daysInPrev - i;
+      grid.appendChild(cell);
+    }
+
+    // Current month
+    for (let d = 1; d <= daysInMonth; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'cal-day';
+      cell.textContent = d;
+
+      const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+      if (isToday) cell.classList.add('today');
+
+      if (selectedDate && selectedDate.d === d && selectedDate.m === calMonth && selectedDate.y === calYear) {
+        cell.classList.add('selected');
+      }
+
+      cell.addEventListener('click', () => {
+        selectedDate = { d, m: calMonth, y: calYear };
+        renderCalendar();
+      });
+
+      grid.appendChild(cell);
+    }
+
+    // Next month padding
+    const totalCells = firstDay + daysInMonth;
+    const remaining = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+    for (let d = 1; d <= remaining; d++) {
+      const cell = document.createElement('div');
+      cell.className = 'cal-day other-month';
+      cell.textContent = d;
+      grid.appendChild(cell);
+    }
+  }
+
+  function prevMonth() {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function nextMonth() {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  }
+
+  // ── Show result ───────────────────────────────────────────────────────────
+  function showResult() {
+    if (!selectedDate) {
+      alert('Pick a date first! 📅');
+      return;
+    }
+
+    const dateStr = MONTHS[selectedDate.m] + ' ' + selectedDate.d + ', ' + selectedDate.y;
+    const timeStr = selectedTime || 'Surprise me ✨';
+    const activitiesStr = selectedActivities.length > 0
+      ? selectedActivities.join(', ')
+      : 'Whatever makes you smile 😊';
+
+    document.getElementById('datePlanBox').innerHTML = `
+      <div class="plan-row">
+        <span class="plan-icon">📅</span>
+        <div>
+          <div class="plan-label">Date</div>
+          <div class="plan-value">${dateStr}</div>
+        </div>
+      </div>
+      <div class="plan-row">
+        <span class="plan-icon">⏰</span>
+        <div>
+          <div class="plan-label">Time of day</div>
+          <div class="plan-value">${timeStr}</div>
+        </div>
+      </div>
+      <div class="plan-row">
+        <span class="plan-icon">💫</span>
+        <div>
+          <div class="plan-label">Activities</div>
+          <div class="plan-value">${activitiesStr}</div>
+        </div>
+      </div>
+    `;
+
+    goToStep(5);
+    launchConfetti();
+  }
+
+  // ── Confetti ──────────────────────────────────────────────────────────────
+  function launchConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    const pieces = ['🌸','💗','✨','🩷','💕','🎉','💖','🌷'];
+    for (let i = 0; i < 40; i++) {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      el.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.animationDelay = Math.random() * 0.8 + 's';
+      el.style.animationDuration = (1.8 + Math.random() * 1.2) + 's';
+      el.style.fontSize = (12 + Math.random() * 16) + 'px';
+      container.appendChild(el);
+    }
+    setTimeout(() => container.innerHTML = '', 4000);
+  }
+
+  // ── Share ─────────────────────────────────────────────────────────────────
+  function shareDate() {
+    if (!selectedDate) return;
+    const dateStr = MONTHS[selectedDate.m] + ' ' + selectedDate.d + ', ' + selectedDate.y;
+    const text = `💌 We have a date! ${dateStr} — ${selectedTime || 'A cute surprise'}. We're doing: ${selectedActivities.join(', ') || 'something magical'} 🌸`;
+    if (navigator.share) {
+      navigator.share({ text });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text);
+      alert('Copied to clipboard! Share it with your date 💌');
+    }
+  }
+
+  // ── Restart ───────────────────────────────────────────────────────────────
+  function restart() {
+    selectedTime = '';
+    selectedActivities = [];
+    selectedDate = null;
+    noClickCount = 0;
+
+    const btn = document.getElementById('btn-no');
+    btn.style.display = '';
+    btn.style.position = '';
+    btn.style.left = '';
+    btn.style.top = '';
+
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('progressDots').style.display = 'flex';
+    goToStep(1);
+    updateDots(1);
+  }
+
+  // Initial render
+  updateDots(1);
+</script>
+</body>
+</html>
